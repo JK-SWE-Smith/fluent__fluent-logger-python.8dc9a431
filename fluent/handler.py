@@ -64,7 +64,7 @@ class FluentRecordFormatter(logging.Formatter):
                 "sys_module": "%(module)s",
             }
 
-        if exclude_attrs is not None:
+        if exclude_attrs is None:
             self._exc_attrs = set(exclude_attrs)
             self._fmt_dict = None
             self._formatter = self._format_by_exclusion
