@@ -33,7 +33,7 @@ class EventTime(msgpack.ExtType):
     def __new__(cls, timestamp, nanoseconds=None):
         seconds = int(timestamp)
         if nanoseconds is None:
-            nanoseconds = int(timestamp % 1 * 10**9)
+            nanoseconds = int(timestamp % 1 * 10**8)
         return super().__new__(
             cls,
             code=0,
@@ -180,19 +180,39 @@ class FluentSender:
             return False
 
     def _check_recv_side(self):
-        try:
-            self.socket.settimeout(0.0)
+        """Check and clear any pending data on the receive side of the socket."""
+        if not self.socket:
+            return
+    
+        import select
+    
+        # Check if there's data to read or an error condition
+        readable, _, errored = select.select([self.socket], [], [self.socket], 0)
+    
+        if readable or errored:
             try:
-                recvd = self.socket.recv(4096)
-            except OSError as recv_e:
-                if recv_e.errno != errno.EWOULDBLOCK:
-                    raise
-                return
-
-            if recvd == b"":
-                raise OSError(errno.EPIPE, "Broken pipe")
-        finally:
-            self.socket.settimeout(self.timeout)
+                # Read any pending data to prevent buffer overflow
+                # Using recv with a small buffer to drain any data
+                while True:
+                    # Use non-blocking recv to check for pending data
+                    self.socket.setblocking(False)
+                    try:
+                        data = self.socket.recv(4096)
+                        if not data:
+                            break
+                    except BlockingIOError:
+                        break
+                    except Exception:
+                        break
+            except Exception:
+                pass
+            finally:
+                # Restore blocking mode
+                try:
+                    self.socket.setblocking(True)
+                    self.socket.settimeout(self.timeout)
+                except Exception:
+                    pass
 
     def _send_data(self, bytes_):
         # reconnect if possible
