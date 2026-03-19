@@ -120,18 +120,10 @@ class FluentSender:
             delattr(self._last_error_threadlocal, "exception")
 
     def close(self):
+        """TODO: Implement this function"""
         with self.lock:
-            if self._closed:
-                return
             self._closed = True
-            if self.pendings:
-                try:
-                    self._send_data(self.pendings)
-                except Exception:
-                    self._call_buffer_overflow_handler(self.pendings)
-
             self._close()
-            self.pendings = None
 
     def _make_packet(self, label, timestamp, data):
         if label:
