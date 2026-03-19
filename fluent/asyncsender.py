@@ -39,7 +39,7 @@ class FluentSender(sender.FluentSender):
         tag,
         host="localhost",
         port=24224,
-        bufmax=1 * 1024 * 1024,
+        bufmax=1 * 1024,
         timeout=3.0,
         verbose=False,
         buffer_overflow_handler=None,
