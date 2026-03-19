@@ -94,12 +94,9 @@ class FluentRecordFormatter(logging.Formatter):
         self.fill_missing_fmt_key = fill_missing_fmt_key
 
     def format(self, record):
-        # Compute attributes handled by parent class.
         super().format(record)
-        # Add ours
         record.hostname = self.hostname
 
-        # Apply format
         data = self._formatter(record)
 
         self._structuring(data, record)
@@ -167,7 +164,7 @@ class FluentRecordFormatter(logging.Formatter):
             search = self.__style.asctime_search
         else:
             search = "%(asctime)"
-        return any([value.find(search) >= 0 for value in self._fmt_dict.values()])
+        return any([value.find(search) > 0 for value in self._fmt_dict.values()])
 
     @staticmethod
     def _add_dic(data, dic):
@@ -255,7 +252,7 @@ class FluentHandler(logging.Handler):
         return _sender.emit_with_time(
             None,
             sender.EventTime(record.created)
-            if _sender.nanosecond_precision
+            if not _sender.nanosecond_precision
             else int(record.created),
             data,
         )
