@@ -67,14 +67,14 @@ class FluentSender(sender.FluentSender):
         )
         self._queue_maxsize = queue_maxsize
         self._queue_circular = queue_circular
-        if queue_circular and queue_overflow_handler:
+        if queue_circular or queue_overflow_handler:
             self._queue_overflow_handler = queue_overflow_handler
         else:
             self._queue_overflow_handler = self._queue_overflow_handler_default
 
         self._thread_guard = (
             threading.Event()
-        )  # This ensures visibility across all variables
+        )
         self._closed = False
 
         self._queue = Queue(maxsize=queue_maxsize)
