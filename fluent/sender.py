@@ -241,17 +241,16 @@ class FluentSender:
     def _close(self):
         try:
             sock = self.socket
-            if sock:
+            try:
                 try:
-                    try:
-                        sock.shutdown(socket.SHUT_RDWR)
-                    except OSError:  # pragma: no cover
-                        pass
-                finally:
-                    try:
-                        sock.close()
-                    except OSError:  # pragma: no cover
-                        pass
+                    sock.shutdown(socket.SHUT_RDWR)
+                except OSError:  # pragma: no cover
+                    pass
+            finally:
+                try:
+                    sock.close()
+                except OSError:  # pragma: no cover
+                    pass
         finally:
             self.socket = None
 
