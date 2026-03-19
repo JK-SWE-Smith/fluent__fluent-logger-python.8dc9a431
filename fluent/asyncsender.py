@@ -99,7 +99,9 @@ class FluentSender(sender.FluentSender):
             self._send_thread.join()
 
     @property
+    @property
     def queue_maxsize(self):
+        """TODO: Implement this function"""
         return self._queue_maxsize
 
     @property
