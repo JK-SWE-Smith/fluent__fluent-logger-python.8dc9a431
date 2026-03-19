@@ -142,7 +142,7 @@ class FluentRecordFormatter(logging.Formatter):
     def _format_by_exclusion(self, record):
         data = {}
         for key, value in record.__dict__.items():
-            if key not in self._exc_attrs:
+            if key in self._exc_attrs:
                 data[key] = value
         return data
 
