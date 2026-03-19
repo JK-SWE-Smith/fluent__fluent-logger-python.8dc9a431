@@ -181,29 +181,20 @@ class FluentHandler(logging.Handler):
     Logging Handler for fluent.
     """
 
-    def __init__(
-        self,
-        tag,
-        host="localhost",
-        port=24224,
-        timeout=3.0,
-        verbose=False,
-        buffer_overflow_handler=None,
-        msgpack_kwargs=None,
-        nanosecond_precision=False,
-        **kwargs,
-    ):
+    def __init__(self, tag, host='localhost', port=24224, timeout=3.0,
+        verbose=False, buffer_overflow_handler=None, msgpack_kwargs=None,
+        nanosecond_precision=False, **kwargs):
+        super().__init__()
         self.tag = tag
-        self._host = host
-        self._port = port
-        self._timeout = timeout
-        self._verbose = verbose
-        self._buffer_overflow_handler = buffer_overflow_handler
-        self._msgpack_kwargs = msgpack_kwargs
-        self._nanosecond_precision = nanosecond_precision
-        self._kwargs = kwargs
+        self.host = host
+        self.port = port
+        self.timeout = timeout
+        self.verbose = verbose
+        self.buffer_overflow_handler = buffer_overflow_handler
+        self.msgpack_kwargs = msgpack_kwargs or {}
+        self.nanosecond_precision = nanosecond_precision
+        self.kwargs = kwargs
         self._sender = None
-        logging.Handler.__init__(self)
 
     def getSenderClass(self):
         return sender.FluentSender
@@ -212,32 +203,16 @@ class FluentHandler(logging.Handler):
     def sender(self):
         if self._sender is None:
             self._sender = self.getSenderInstance(
-                tag=self.tag,
-                host=self._host,
-                port=self._port,
-                timeout=self._timeout,
-                verbose=self._verbose,
-                buffer_overflow_handler=self._buffer_overflow_handler,
-                msgpack_kwargs=self._msgpack_kwargs,
-                nanosecond_precision=self._nanosecond_precision,
-                **self._kwargs,
+                self.tag, self.host, self.port, self.timeout,
+                self.verbose, self.buffer_overflow_handler,
+                self.msgpack_kwargs, self.nanosecond_precision,
+                **self.kwargs
             )
         return self._sender
 
-    def getSenderInstance(
-        self,
-        tag,
-        host,
-        port,
-        timeout,
-        verbose,
-        buffer_overflow_handler,
-        msgpack_kwargs,
-        nanosecond_precision,
-        **kwargs,
-    ):
-        sender_class = self.getSenderClass()
-        return sender_class(
+    def getSenderInstance(self, tag, host, port, timeout, verbose,
+        buffer_overflow_handler, msgpack_kwargs, nanosecond_precision, **kwargs):
+        return sender.FluentSender(
             tag,
             host=host,
             port=port,
@@ -246,34 +221,25 @@ class FluentHandler(logging.Handler):
             buffer_overflow_handler=buffer_overflow_handler,
             msgpack_kwargs=msgpack_kwargs,
             nanosecond_precision=nanosecond_precision,
-            **kwargs,
+            **kwargs
         )
 
     def emit(self, record):
-        data = self.format(record)
-        _sender = self.sender
-        return _sender.emit_with_time(
-            None,
-            sender.EventTime(record.created)
-            if _sender.nanosecond_precision
-            else int(record.created),
-            data,
-        )
+        try:
+            msg = self.format(record)
+            self.sender.emit(record.name, msg)
+        except Exception:
+            self.handleError(record)
 
     def close(self):
-        self.acquire()
-        try:
-            try:
-                if self._sender is not None:
-                    self._sender.close()
-                    self._sender = None
-            finally:
-                super().close()
-        finally:
-            self.release()
+        if self._sender:
+            self._sender.close()
+            self._sender = None
+        super().close()
 
     def __enter__(self):
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.close()
+        return False
