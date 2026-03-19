@@ -26,87 +26,59 @@ class FluentRecordFormatter(logging.Formatter):
         Can be an iterable.
     """
 
-    def __init__(
-        self,
-        fmt=None,
-        datefmt=None,
-        style="%",
-        fill_missing_fmt_key=False,
-        format_json=True,
-        exclude_attrs=None,
-    ):
-        super().__init__(None, datefmt)
-
-        if style != "%":
-            self.__style, basic_fmt_dict = {
-                "{": (
-                    logging.StrFormatStyle,
-                    {
-                        "sys_host": "{hostname}",
-                        "sys_name": "{name}",
-                        "sys_module": "{module}",
-                    },
-                ),
-                "$": (
-                    logging.StringTemplateStyle,
-                    {
-                        "sys_host": "${hostname}",
-                        "sys_name": "${name}",
-                        "sys_module": "${module}",
-                    },
-                ),
-            }[style]
-        else:
-            self.__style = None
-            basic_fmt_dict = {
-                "sys_host": "%(hostname)s",
-                "sys_name": "%(name)s",
-                "sys_module": "%(module)s",
-            }
-
-        if exclude_attrs is not None:
-            self._exc_attrs = set(exclude_attrs)
-            self._fmt_dict = None
-            self._formatter = self._format_by_exclusion
-            self.usesTime = super().usesTime
-        else:
-            self._exc_attrs = None
-            if not fmt:
-                self._fmt_dict = basic_fmt_dict
-                self._formatter = self._format_by_dict
-                self.usesTime = self._format_by_dict_uses_time
-            else:
-                if callable(fmt):
-                    self._formatter = fmt
-                    self.usesTime = fmt.usesTime
-                else:
-                    self._fmt_dict = fmt
-                    self._formatter = self._format_by_dict
-                    self.usesTime = self._format_by_dict_uses_time
-
-        if format_json:
-            self._format_msg = self._format_msg_json
-        else:
-            self._format_msg = self._format_msg_default
-
-        self.hostname = socket.gethostname()
-
+    def __init__(self, fmt=None, datefmt=None, style='%',
+        fill_missing_fmt_key=False, format_json=True, exclude_attrs=None):
+        """TODO: Implement this function"""
+        logging.Formatter.__init__(self, fmt=fmt, datefmt=datefmt, style=style)
+        
         self.fill_missing_fmt_key = fill_missing_fmt_key
+        self.format_json = format_json
+        
+        # Handle exclude_attrs - convert to list if needed
+        if exclude_attrs is not None:
+            if isinstance(exclude_attrs, str):
+                exclude_attrs = [exclude_attrs]
+            else:
+                exclude_attrs = list(exclude_attrs)
+        self.exclude_attrs = exclude_attrs
+        
+        # Determine the format method based on exclude_attrs and fmt
+        if exclude_attrs is not None:
+            self._format = self._format_by_exclusion
+        elif fmt is None:
+            self._format = self._format_msg_default
+        elif callable(fmt):
+            self._format = fmt
+        else:
+            # fmt is a dict
+            # Check if any format value uses time
+            uses_time = False
+            if isinstance(fmt, dict):
+                for v in fmt.values():
+                    if isinstance(v, str) and ('%(asctime)' in v or '{asctime}' in v or '${asctime}' in v):
+                        uses_time = True
+                        break
+            
+            if uses_time:
+                self._format = self._format_by_dict_uses_time
+            else:
+                self._format = self._format_by_dict
 
     def format(self, record):
-        # Compute attributes handled by parent class.
-        super().format(record)
-        # Add ours
-        record.hostname = self.hostname
-
-        # Apply format
-        data = self._formatter(record)
-
+        """TODO: Implement this function"""
+        # Get the base formatted data from the appropriate format method
+        data = self._format(record)
+        
+        # Apply structuring to meld the message into data
         self._structuring(data, record)
+        
         return data
 
     def usesTime(self):
         """This method is substituted on construction based on settings for performance reasons"""
+        """TODO: Implement this function"""
+        # This will be replaced during __init__ based on the format settings
+        return False
 
     def _structuring(self, data, record):
         """Melds `msg` into `data`.
@@ -117,63 +89,105 @@ class FluentRecordFormatter(logging.Formatter):
           :mod:`logging` framework, a JSON encoded string or a dictionary
           that will be merged into dictionary generated in :meth:`format.
         """
-        msg = record.msg
-
+        """TODO: Implement this function"""
+        msg = record.getMessage()
+        
         if isinstance(msg, dict):
+            # If message is already a dict, merge it
             self._add_dic(data, msg)
-        elif isinstance(msg, str):
-            self._add_dic(data, self._format_msg(record, msg))
+        elif self.format_json:
+            # Try to parse as JSON
+            data = self._format_msg_json(record, msg, data)
         else:
-            self._add_dic(data, {"message": msg})
+            # Use default formatting
+            data = self._format_msg_default(record, msg, data)
+        
+        return data
 
     def _format_msg_json(self, record, msg):
+        """TODO: Implement this function"""
         try:
-            json_msg = json.loads(str(msg))
-            if isinstance(json_msg, dict):
-                return json_msg
-            else:
-                return self._format_msg_default(record, msg)
-        except ValueError:
-            return self._format_msg_default(record, msg)
+            msg_dict = json.loads(msg)
+            if isinstance(msg_dict, dict):
+                return msg_dict
+        except (json.JSONDecodeError, TypeError, ValueError):
+            pass
+        # If not JSON or failed to parse, return as-is
+        return {"message": msg}
 
     def _format_msg_default(self, record, msg):
-        return {"message": super().format(record)}
+        """TODO: Implement this function"""
+        return {"message": msg}
 
     def _format_by_exclusion(self, record):
+        """TODO: Implement this function"""
         data = {}
-        for key, value in record.__dict__.items():
-            if key not in self._exc_attrs:
-                data[key] = value
+        
+        # Get all attributes from the record
+        exclude_set = set(self.exclude_attrs) if self.exclude_attrs else set()
+        
+        # Add all record attributes except excluded ones
+        for attr in dir(record):
+            if not attr.startswith('_') and attr not in exclude_set:
+                try:
+                    value = getattr(record, attr)
+                    # Skip callable attributes
+                    if not callable(value):
+                        data[attr] = value
+                except (AttributeError, TypeError):
+                    pass
+        
         return data
 
     def _format_by_dict(self, record):
+        """TODO: Implement this function"""
         data = {}
-        for key, value in self._fmt_dict.items():
-            try:
-                if self.__style:
-                    value = self.__style(value).format(record)
-                else:
-                    value = value % record.__dict__
-            except KeyError as exc:
-                value = None
-                if not self.fill_missing_fmt_key:
-                    raise exc
-
-            data[key] = value
+        
+        fmt = self._fmt
+        if isinstance(fmt, dict):
+            for key, fmt_str in fmt.items():
+                try:
+                    if self.fill_missing_fmt_key:
+                        try:
+                            data[key] = fmt_str % record.__dict__
+                        except KeyError:
+                            data[key] = None
+                    else:
+                        data[key] = fmt_str % record.__dict__
+                except (KeyError, ValueError, TypeError) as e:
+                    data[key] = None
+        
         return data
 
     def _format_by_dict_uses_time(self):
-        if self.__style:
-            search = self.__style.asctime_search
-        else:
-            search = "%(asctime)"
-        return any([value.find(search) >= 0 for value in self._fmt_dict.values()])
+        """TODO: Implement this function"""
+        data = {}
+        
+        fmt = self._fmt
+        if isinstance(fmt, dict):
+            for key, fmt_str in fmt.items():
+                if 'asctime' in fmt_str.lower():
+                    # Use the formatted time
+                    data[key] = self.formatTime(record, self.datefmt)
+                else:
+                    try:
+                        if self.fill_missing_fmt_key:
+                            try:
+                                data[key] = fmt_str % record.__dict__
+                            except KeyError:
+                                data[key] = None
+                        else:
+                            data[key] = fmt_str % record.__dict__
+                    except (KeyError, ValueError, TypeError):
+                        data[key] = None
+        
+        return data
 
     @staticmethod
     def _add_dic(data, dic):
-        for key, value in dic.items():
-            if isinstance(key, str):
-                data[key] = value
+        """TODO: Implement this function"""
+        if dic is not None:
+            data.update(dic)
 
 
 class FluentHandler(logging.Handler):
