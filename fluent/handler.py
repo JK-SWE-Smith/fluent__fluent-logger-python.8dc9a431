@@ -209,17 +209,18 @@ class FluentHandler(logging.Handler):
         return sender.FluentSender
 
     @property
+    @property
     def sender(self):
         if self._sender is None:
             self._sender = self.getSenderInstance(
-                tag=self.tag,
-                host=self._host,
-                port=self._port,
-                timeout=self._timeout,
-                verbose=self._verbose,
-                buffer_overflow_handler=self._buffer_overflow_handler,
-                msgpack_kwargs=self._msgpack_kwargs,
-                nanosecond_precision=self._nanosecond_precision,
+                self.tag,
+                self._host,
+                self._port,
+                self._timeout,
+                self._verbose,
+                self._buffer_overflow_handler,
+                self._msgpack_kwargs,
+                self._nanosecond_precision,
                 **self._kwargs,
             )
         return self._sender
