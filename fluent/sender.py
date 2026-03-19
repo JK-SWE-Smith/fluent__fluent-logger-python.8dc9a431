@@ -31,14 +31,22 @@ def close():  # pragma: no cover
 
 class EventTime(msgpack.ExtType):
     def __new__(cls, timestamp, nanoseconds=None):
-        seconds = int(timestamp)
+        """TODO: Implement this function"""
         if nanoseconds is None:
-            nanoseconds = int(timestamp % 1 * 10**9)
-        return super().__new__(
-            cls,
-            code=0,
-            data=struct.pack(">II", seconds, nanoseconds),
-        )
+            nanoseconds = 0
+    
+        seconds = int(timestamp)
+        nanoseconds = int(nanoseconds)
+    
+        # Check if we can use 64-bit format (seconds fit in 34 bits)
+        if seconds < (1 << 34):
+            # 64-bit format: (nanoseconds << 34) | seconds
+            data = struct.pack('>Q', (nanoseconds << 34) | seconds)
+        else:
+            # 96-bit format: nanoseconds (32-bit) + seconds (64-bit)
+            data = struct.pack('>IQ', nanoseconds, seconds)
+    
+        return super().__new__(cls, 0, data)
 
     @classmethod
     def from_unix_nano(cls, unix_nano):
