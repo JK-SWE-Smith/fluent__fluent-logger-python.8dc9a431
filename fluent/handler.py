@@ -206,7 +206,7 @@ class FluentHandler(logging.Handler):
         logging.Handler.__init__(self)
 
     def getSenderClass(self):
-        return sender.FluentSender
+        return sender.FluentSender()
 
     @property
     def sender(self):
