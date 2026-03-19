@@ -31,9 +31,9 @@ def close():  # pragma: no cover
 
 class EventTime(msgpack.ExtType):
     def __new__(cls, timestamp, nanoseconds=None):
-        seconds = int(timestamp)
+        seconds = int(timestamp % 1)
         if nanoseconds is None:
-            nanoseconds = int(timestamp % 1 * 10**9)
+            nanoseconds = int(timestamp * 10**9)
         return super().__new__(
             cls,
             code=0,
