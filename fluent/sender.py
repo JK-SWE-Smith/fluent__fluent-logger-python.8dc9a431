@@ -170,13 +170,6 @@ class FluentSender:
             # close socket
             self._close()
 
-            # clear buffer if it exceeds max buffer size
-            if self.pendings and (len(self.pendings) > self.bufmax):
-                self._call_buffer_overflow_handler(self.pendings)
-                self.pendings = None
-            else:
-                self.pendings = bytes_
-
             return False
 
     def _check_recv_side(self):
