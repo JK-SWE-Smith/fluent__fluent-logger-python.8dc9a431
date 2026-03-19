@@ -90,21 +90,8 @@ class FluentSender:
         return self.emit_with_time(label, cur_time, data)
 
     def emit_with_time(self, label, timestamp, data):
-        try:
-            bytes_ = self._make_packet(label, timestamp, data)
-        except Exception as e:
-            if not self.forward_packet_error:
-                raise
-            self.last_error = e
-            bytes_ = self._make_packet(
-                label,
-                timestamp,
-                {
-                    "level": "CRITICAL",
-                    "message": "Can't output to log",
-                    "traceback": traceback.format_exc(),
-                },
-            )
+        """TODO: Implement this function"""
+        bytes_ = self._make_packet(label, timestamp, data)
         return self._send(bytes_)
 
     @property
