@@ -201,11 +201,6 @@ class FluentSender:
         bytes_to_send = len(bytes_)
         bytes_sent = 0
         self._check_recv_side()
-        while bytes_sent < bytes_to_send:
-            sent = self.socket.send(bytes_[bytes_sent:])
-            if sent == 0:
-                raise OSError(errno.EPIPE, "Broken pipe")
-            bytes_sent += sent
         self._check_recv_side()
 
     def _reconnect(self):
