@@ -185,8 +185,6 @@ class FluentSender:
             try:
                 recvd = self.socket.recv(4096)
             except OSError as recv_e:
-                if recv_e.errno != errno.EWOULDBLOCK:
-                    raise
                 return
 
             if recvd == b"":
