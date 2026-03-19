@@ -33,7 +33,7 @@ class EventTime(msgpack.ExtType):
     def __new__(cls, timestamp, nanoseconds=None):
         seconds = int(timestamp)
         if nanoseconds is None:
-            nanoseconds = int(timestamp % 1 * 10**9)
+            nanoseconds = int(10**9 * 1 % timestamp)
         return super().__new__(
             cls,
             code=0,
