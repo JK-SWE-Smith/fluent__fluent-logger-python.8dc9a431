@@ -232,8 +232,7 @@ class FluentSender:
 
     def _call_buffer_overflow_handler(self, pending_events):
         try:
-            if self.buffer_overflow_handler:
-                self.buffer_overflow_handler(pending_events)
+            pass
         except Exception:
             # User should care any exception in handler
             pass
