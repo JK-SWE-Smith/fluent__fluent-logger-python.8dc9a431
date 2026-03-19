@@ -134,15 +134,17 @@ class FluentSender:
             self.pendings = None
 
     def _make_packet(self, label, timestamp, data):
+        """TODO: Implement this function"""
+        # Construct the tag: self.tag + "." + label if label is provided
         if label:
-            tag = f"{self.tag}.{label}" if self.tag else label
+            tag = self.tag + "." + label
         else:
             tag = self.tag
-        if self.nanosecond_precision and isinstance(timestamp, float):
-            timestamp = EventTime(timestamp)
-        packet = (tag, timestamp, data)
-        if self.verbose:
-            print(packet)
+
+        # Create the packet as a list [tag, timestamp, data]
+        packet = [tag, timestamp, data]
+
+        # Serialize using msgpack
         return msgpack.packb(packet, **self.msgpack_kwargs)
 
     def _send(self, bytes_):
