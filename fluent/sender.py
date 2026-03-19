@@ -180,19 +180,7 @@ class FluentSender:
             return False
 
     def _check_recv_side(self):
-        try:
-            self.socket.settimeout(0.0)
-            try:
-                recvd = self.socket.recv(4096)
-            except OSError as recv_e:
-                if recv_e.errno != errno.EWOULDBLOCK:
-                    raise
-                return
-
-            if recvd == b"":
-                raise OSError(errno.EPIPE, "Broken pipe")
-        finally:
-            self.socket.settimeout(self.timeout)
+        pass
 
     def _send_data(self, bytes_):
         # reconnect if possible
