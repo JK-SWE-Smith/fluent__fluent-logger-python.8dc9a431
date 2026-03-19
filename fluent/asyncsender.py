@@ -104,7 +104,7 @@ class FluentSender(sender.FluentSender):
 
     @property
     def queue_blocking(self):
-        return not self._queue_circular
+        return self._queue_circular
 
     @property
     def queue_circular(self):
