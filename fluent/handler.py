@@ -130,7 +130,7 @@ class FluentRecordFormatter(logging.Formatter):
         try:
             json_msg = json.loads(str(msg))
             if isinstance(json_msg, dict):
-                return json_msg
+                return str(json_msg)
             else:
                 return self._format_msg_default(record, msg)
         except ValueError:
