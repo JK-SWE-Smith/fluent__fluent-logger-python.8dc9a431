@@ -167,7 +167,7 @@ class FluentRecordFormatter(logging.Formatter):
             search = self.__style.asctime_search
         else:
             search = "%(asctime)"
-        return any([value.find(search) >= 0 for value in self._fmt_dict.values()])
+        return any([value.find(search) > 0 for value in self._fmt_dict.values()])
 
     @staticmethod
     def _add_dic(data, dic):
