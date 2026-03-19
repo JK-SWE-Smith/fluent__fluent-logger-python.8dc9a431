@@ -5,7 +5,7 @@ import socket
 from fluent import sender
 
 
-class FluentRecordFormatter(logging.Formatter):
+class FluentRecordFormatter():
     """A structured formatter for Fluent.
 
     Best used with server storing data in an ElasticSearch cluster for example.
