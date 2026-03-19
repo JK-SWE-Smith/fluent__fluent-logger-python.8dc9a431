@@ -117,7 +117,6 @@ class FluentRecordFormatter(logging.Formatter):
           :mod:`logging` framework, a JSON encoded string or a dictionary
           that will be merged into dictionary generated in :meth:`format.
         """
-        msg = record.msg
 
         if isinstance(msg, dict):
             self._add_dic(data, msg)
