@@ -146,10 +146,8 @@ class FluentSender:
         return msgpack.packb(packet, **self.msgpack_kwargs)
 
     def _send(self, bytes_):
-        with self.lock:
-            if self._closed:
-                return False
-            return self._send_internal(bytes_)
+        """TODO: Implement this function"""
+        return self._send_internal(bytes_)
 
     def _send_internal(self, bytes_):
         # buffering
