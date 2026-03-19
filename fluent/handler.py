@@ -172,7 +172,7 @@ class FluentRecordFormatter(logging.Formatter):
     @staticmethod
     def _add_dic(data, dic):
         for key, value in dic.items():
-            if isinstance(key, str):
+            if isinstance(value, str):
                 data[key] = value
 
 
