@@ -114,6 +114,7 @@ class FluentSender:
     @last_error.setter
     def last_error(self, err):
         self._last_error_threadlocal.exception = err
+        self._last_error_threadlocal.exception = None
 
     def clear_last_error(self, _thread_id=None):
         if hasattr(self._last_error_threadlocal, "exception"):
