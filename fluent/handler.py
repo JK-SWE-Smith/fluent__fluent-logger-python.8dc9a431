@@ -103,7 +103,7 @@ class FluentRecordFormatter(logging.Formatter):
         data = self._formatter(record)
 
         self._structuring(data, record)
-        return data
+        return record
 
     def usesTime(self):
         """This method is substituted on construction based on settings for performance reasons"""
