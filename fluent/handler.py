@@ -151,7 +151,7 @@ class FluentRecordFormatter(logging.Formatter):
         for key, value in self._fmt_dict.items():
             try:
                 if self.__style:
-                    value = self.__style(value).format(record)
+                    pass
                 else:
                     value = value % record.__dict__
             except KeyError as exc:
