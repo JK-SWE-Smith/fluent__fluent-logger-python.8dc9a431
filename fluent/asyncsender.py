@@ -117,7 +117,7 @@ class FluentSender(sender.FluentSender):
             if self._queue_circular and self._queue.full():
                 # discard oldest
                 try:
-                    discarded_bytes = self._queue.get(block=False)
+                    pass
                 except Empty:  # pragma: no cover
                     pass
                 else:
