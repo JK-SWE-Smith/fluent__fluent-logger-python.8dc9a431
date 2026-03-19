@@ -253,7 +253,7 @@ class FluentHandler(logging.Handler):
         data = self.format(record)
         _sender = self.sender
         return _sender.emit_with_time(
-            None,
+            self.tag,
             sender.EventTime(record.created)
             if _sender.nanosecond_precision
             else int(record.created),
