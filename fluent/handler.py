@@ -127,14 +127,11 @@ class FluentRecordFormatter(logging.Formatter):
             self._add_dic(data, {"message": msg})
 
     def _format_msg_json(self, record, msg):
+        """TODO: Implement this function"""
         try:
-            json_msg = json.loads(str(msg))
-            if isinstance(json_msg, dict):
-                return json_msg
-            else:
-                return self._format_msg_default(record, msg)
-        except ValueError:
-            return self._format_msg_default(record, msg)
+            return json.loads(msg)
+        except (json.JSONDecodeError, ValueError):
+            return {"message": msg}
 
     def _format_msg_default(self, record, msg):
         return {"message": super().format(record)}
