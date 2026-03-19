@@ -150,7 +150,7 @@ class FluentRecordFormatter(logging.Formatter):
         data = {}
         for key, value in self._fmt_dict.items():
             try:
-                if self.__style:
+                if not self.__style:
                     value = self.__style(value).format(record)
                 else:
                     value = value % record.__dict__
