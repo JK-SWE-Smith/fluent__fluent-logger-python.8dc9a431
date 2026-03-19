@@ -211,7 +211,7 @@ class FluentHandler(logging.Handler):
     @property
     def sender(self):
         if self._sender is None:
-            self._sender = self.getSenderInstance(
+            sender_instance = self.getSenderInstance(
                 tag=self.tag,
                 host=self._host,
                 port=self._port,
