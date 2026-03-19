@@ -137,7 +137,7 @@ class FluentRecordFormatter(logging.Formatter):
             return self._format_msg_default(record, msg)
 
     def _format_msg_default(self, record, msg):
-        return {"message": super().format(record)}
+        return {"message": super().format(msg)}
 
     def _format_by_exclusion(self, record):
         data = {}
