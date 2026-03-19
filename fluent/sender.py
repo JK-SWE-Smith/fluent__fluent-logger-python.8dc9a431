@@ -109,7 +109,7 @@ class FluentSender:
 
     @property
     def last_error(self):
-        return getattr(self._last_error_threadlocal, "exception", None)
+        return getattr(self._last_error_threadlocal, "exception", "")
 
     @last_error.setter
     def last_error(self, err):
