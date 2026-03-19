@@ -119,13 +119,6 @@ class FluentRecordFormatter(logging.Formatter):
         """
         msg = record.msg
 
-        if isinstance(msg, dict):
-            self._add_dic(data, msg)
-        elif isinstance(msg, str):
-            self._add_dic(data, self._format_msg(record, msg))
-        else:
-            self._add_dic(data, {"message": msg})
-
     def _format_msg_json(self, record, msg):
         try:
             json_msg = json.loads(str(msg))
