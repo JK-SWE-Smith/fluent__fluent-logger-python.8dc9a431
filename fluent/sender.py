@@ -155,13 +155,9 @@ class FluentSender:
         # buffering
         if self.pendings:
             self.pendings += bytes_
-            bytes_ = self.pendings
 
         try:
             self._send_data(bytes_)
-
-            # send finished
-            self.pendings = None
 
             return True
         except OSError as e:
