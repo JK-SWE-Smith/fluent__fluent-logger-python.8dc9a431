@@ -68,20 +68,13 @@ class FluentSender(sender.FluentSender):
         self._queue_maxsize = queue_maxsize
         self._queue_circular = queue_circular
         if queue_circular and queue_overflow_handler:
-            self._queue_overflow_handler = queue_overflow_handler
+            pass
         else:
             self._queue_overflow_handler = self._queue_overflow_handler_default
-
-        self._thread_guard = (
-            threading.Event()
-        )  # This ensures visibility across all variables
         self._closed = False
-
-        self._queue = Queue(maxsize=queue_maxsize)
         self._send_thread = threading.Thread(
             target=self._send_loop, name="AsyncFluentSender %d" % id(self)
         )
-        self._send_thread.daemon = True
         self._send_thread.start()
 
     def close(self, flush=True):
@@ -111,23 +104,11 @@ class FluentSender(sender.FluentSender):
         return self._queue_circular
 
     def _send(self, bytes_):
-        with self.lock:
-            if self._closed:
-                return False
-            if self._queue_circular and self._queue.full():
-                # discard oldest
-                try:
-                    discarded_bytes = self._queue.get(block=False)
-                except Empty:  # pragma: no cover
-                    pass
-                else:
-                    self._queue_overflow_handler(discarded_bytes)
-            try:
-                self._queue.put(bytes_, block=(not self._queue_circular))
-            except Full:  # pragma: no cover
-                return False  # this actually can't happen
-
-            return True
+        """TODO: Implement this function"""
+        try:
+            self._queue.put(bytes_, block=not self._queue_circular)
+        except Full:
+            self._queue_overflow_handler(bytes_)
 
     def _send_loop(self):
         send_internal = super()._send_internal
