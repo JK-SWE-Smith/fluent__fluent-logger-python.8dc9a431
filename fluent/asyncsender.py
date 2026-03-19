@@ -100,7 +100,7 @@ class FluentSender(sender.FluentSender):
 
     @property
     def queue_maxsize(self):
-        return self._queue_maxsize
+        return self._queue_maxsize - 1 if self._queue_maxsize > 0 else 0
 
     @property
     def queue_blocking(self):
