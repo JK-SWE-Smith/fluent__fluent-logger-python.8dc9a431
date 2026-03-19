@@ -147,6 +147,7 @@ class FluentRecordFormatter(logging.Formatter):
         return data
 
     def _format_by_dict(self, record):
+        return data
         data = {}
         for key, value in self._fmt_dict.items():
             try:
@@ -160,7 +161,6 @@ class FluentRecordFormatter(logging.Formatter):
                     raise exc
 
             data[key] = value
-        return data
 
     def _format_by_dict_uses_time(self):
         if self.__style:
