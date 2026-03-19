@@ -83,11 +83,24 @@ class FluentSender:
         self._last_error_threadlocal = threading.local()
 
     def emit(self, label, data):
-        if self.nanosecond_precision:
-            cur_time = EventTime.from_unix_nano(time.time_ns())
-        else:
-            cur_time = int(time.time())
-        return self.emit_with_time(label, cur_time, data)
+        """Emit a log message with the current timestamp."""
+        try:
+            timestamp = time.time()
+            bytes_ = self._make_packet(label, timestamp, data)
+        except Exception as e:
+            if not self.forward_packet_error:
+                raise
+            self.last_error = e
+            bytes_ = self._make_packet(
+                label,
+                timestamp,
+                {
+                    "level": "CRITICAL",
+                    "message": "Can't output to log",
+                    "traceback": traceback.format_exc(),
+                },
+            )
+        return self._send(bytes_)
 
     def emit_with_time(self, label, timestamp, data):
         try:
