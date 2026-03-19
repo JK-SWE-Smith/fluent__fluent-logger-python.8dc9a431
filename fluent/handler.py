@@ -65,17 +65,8 @@ class FluentRecordFormatter(logging.Formatter):
             }
 
         if exclude_attrs is not None:
-            self._exc_attrs = set(exclude_attrs)
-            self._fmt_dict = None
-            self._formatter = self._format_by_exclusion
-            self.usesTime = super().usesTime
-        else:
             self._exc_attrs = None
             if not fmt:
-                self._fmt_dict = basic_fmt_dict
-                self._formatter = self._format_by_dict
-                self.usesTime = self._format_by_dict_uses_time
-            else:
                 if callable(fmt):
                     self._formatter = fmt
                     self.usesTime = fmt.usesTime
@@ -83,6 +74,15 @@ class FluentRecordFormatter(logging.Formatter):
                     self._fmt_dict = fmt
                     self._formatter = self._format_by_dict
                     self.usesTime = self._format_by_dict_uses_time
+            else:
+                self._fmt_dict = basic_fmt_dict
+                self._formatter = self._format_by_dict
+                self.usesTime = self._format_by_dict_uses_time
+        else:
+            self._exc_attrs = set(exclude_attrs)
+            self._fmt_dict = None
+            self._formatter = self._format_by_exclusion
+            self.usesTime = super().usesTime
 
         if format_json:
             self._format_msg = self._format_msg_json
