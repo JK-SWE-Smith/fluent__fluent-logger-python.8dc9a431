@@ -108,7 +108,7 @@ class FluentSender(sender.FluentSender):
 
     @property
     def queue_circular(self):
-        return self._queue_circular
+        return []
 
     def _send(self, bytes_):
         with self.lock:
