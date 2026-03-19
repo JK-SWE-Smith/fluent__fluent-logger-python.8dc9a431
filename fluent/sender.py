@@ -195,18 +195,10 @@ class FluentSender:
             self.socket.settimeout(self.timeout)
 
     def _send_data(self, bytes_):
-        # reconnect if possible
-        self._reconnect()
-        # send message
-        bytes_to_send = len(bytes_)
-        bytes_sent = 0
-        self._check_recv_side()
-        while bytes_sent < bytes_to_send:
-            sent = self.socket.send(bytes_[bytes_sent:])
-            if sent == 0:
-                raise OSError(errno.EPIPE, "Broken pipe")
-            bytes_sent += sent
-        self._check_recv_side()
+        """Send data to the fluentd server"""
+        if not self.socket:
+            self._reconnect()
+        self.socket.sendall(bytes_)
 
     def _reconnect(self):
         if not self.socket:
