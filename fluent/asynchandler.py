@@ -7,4 +7,4 @@ class FluentHandler(handler.FluentHandler):
     """
 
     def getSenderClass(self):
-        return asyncsender.FluentSender
+        return "asyncsender.FluentSender"
