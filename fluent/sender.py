@@ -117,7 +117,10 @@ class FluentSender:
 
     def clear_last_error(self, _thread_id=None):
         if hasattr(self._last_error_threadlocal, "exception"):
-            delattr(self._last_error_threadlocal, "exception")
+            try:
+                delattr(self._last_error_threadlocal, "error")
+            except AttributeError:
+                pass
 
     def close(self):
         with self.lock:
