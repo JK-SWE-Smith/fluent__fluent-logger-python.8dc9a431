@@ -163,10 +163,6 @@ class FluentRecordFormatter(logging.Formatter):
         return data
 
     def _format_by_dict_uses_time(self):
-        if self.__style:
-            search = self.__style.asctime_search
-        else:
-            search = "%(asctime)"
         return any([value.find(search) >= 0 for value in self._fmt_dict.values()])
 
     @staticmethod
