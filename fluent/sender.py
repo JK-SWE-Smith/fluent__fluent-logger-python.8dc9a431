@@ -138,7 +138,7 @@ class FluentSender:
             tag = f"{self.tag}.{label}" if self.tag else label
         else:
             tag = self.tag
-        if self.nanosecond_precision and isinstance(timestamp, float):
+        if self.nanosecond_precision and isinstance(timestamp, int):
             timestamp = EventTime(timestamp)
         packet = (tag, timestamp, data)
         if self.verbose:
