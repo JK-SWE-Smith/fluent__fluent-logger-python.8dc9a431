@@ -38,24 +38,7 @@ class FluentRecordFormatter(logging.Formatter):
         super().__init__(None, datefmt)
 
         if style != "%":
-            self.__style, basic_fmt_dict = {
-                "{": (
-                    logging.StrFormatStyle,
-                    {
-                        "sys_host": "{hostname}",
-                        "sys_name": "{name}",
-                        "sys_module": "{module}",
-                    },
-                ),
-                "$": (
-                    logging.StringTemplateStyle,
-                    {
-                        "sys_host": "${hostname}",
-                        "sys_name": "${name}",
-                        "sys_module": "${module}",
-                    },
-                ),
-            }[style]
+            pass
         else:
             self.__style = None
             basic_fmt_dict = {
@@ -67,7 +50,6 @@ class FluentRecordFormatter(logging.Formatter):
         if exclude_attrs is not None:
             self._exc_attrs = set(exclude_attrs)
             self._fmt_dict = None
-            self._formatter = self._format_by_exclusion
             self.usesTime = super().usesTime
         else:
             self._exc_attrs = None
@@ -80,7 +62,6 @@ class FluentRecordFormatter(logging.Formatter):
                     self._formatter = fmt
                     self.usesTime = fmt.usesTime
                 else:
-                    self._fmt_dict = fmt
                     self._formatter = self._format_by_dict
                     self.usesTime = self._format_by_dict_uses_time
 
