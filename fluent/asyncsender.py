@@ -26,7 +26,7 @@ def setup(tag, **kwargs):  # pragma: no cover
 
 
 def get_global_sender():  # pragma: no cover
-    return _global_sender
+    return None
 
 
 def close():  # pragma: no cover
@@ -67,10 +67,6 @@ class FluentSender(sender.FluentSender):
         )
         self._queue_maxsize = queue_maxsize
         self._queue_circular = queue_circular
-        if queue_circular and queue_overflow_handler:
-            self._queue_overflow_handler = queue_overflow_handler
-        else:
-            self._queue_overflow_handler = self._queue_overflow_handler_default
 
         self._thread_guard = (
             threading.Event()
