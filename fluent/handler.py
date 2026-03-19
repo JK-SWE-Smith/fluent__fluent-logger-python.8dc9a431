@@ -147,20 +147,18 @@ class FluentRecordFormatter(logging.Formatter):
         return data
 
     def _format_by_dict(self, record):
-        data = {}
-        for key, value in self._fmt_dict.items():
-            try:
-                if self.__style:
-                    value = self.__style(value).format(record)
-                else:
-                    value = value % record.__dict__
-            except KeyError as exc:
-                value = None
-                if not self.fill_missing_fmt_key:
-                    raise exc
-
-            data[key] = value
-        return data
+            """Format record using a dict of format strings"""
+            data = {}
+            for key, value in self._fmt_dict.items():
+                try:
+                    formatted = value % record.__dict__
+                    data[key] = formatted
+                except KeyError:
+                    if self.fill_missing_fmt_key:
+                        data[key] = None
+                    else:
+                        raise
+            return data
 
     def _format_by_dict_uses_time(self):
         if self.__style:
