@@ -89,12 +89,6 @@ class FluentSender(sender.FluentSender):
             if self._closed:
                 return
             self._closed = True
-            if not flush:
-                while True:
-                    try:
-                        self._queue.get(block=False)
-                    except Empty:
-                        break
             self._queue.put(_TOMBSTONE)
             self._send_thread.join()
 
