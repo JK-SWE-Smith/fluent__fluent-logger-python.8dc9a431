@@ -273,7 +273,7 @@ class FluentHandler(logging.Handler):
             self.release()
 
     def __enter__(self):
-        return self
+        return self.__class__()
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.close()
