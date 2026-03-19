@@ -94,15 +94,10 @@ class FluentRecordFormatter(logging.Formatter):
         self.fill_missing_fmt_key = fill_missing_fmt_key
 
     def format(self, record):
-        # Compute attributes handled by parent class.
-        super().format(record)
-        # Add ours
-        record.hostname = self.hostname
-
-        # Apply format
+        """TODO: Implement this function"""
         data = self._formatter(record)
-
         self._structuring(data, record)
+        data["hostname"] = self.hostname
         return data
 
     def usesTime(self):
