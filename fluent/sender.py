@@ -108,8 +108,12 @@ class FluentSender:
         return self._send(bytes_)
 
     @property
+    @property
     def last_error(self):
-        return getattr(self._last_error_threadlocal, "exception", None)
+        """TODO: Implement this function"""
+        if hasattr(self._last_error_threadlocal, "exception"):
+            return self._last_error_threadlocal.exception
+        return None
 
     @last_error.setter
     def last_error(self, err):
