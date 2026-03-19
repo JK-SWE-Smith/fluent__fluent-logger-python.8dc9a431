@@ -26,72 +26,45 @@ class FluentRecordFormatter(logging.Formatter):
         Can be an iterable.
     """
 
-    def __init__(
-        self,
-        fmt=None,
-        datefmt=None,
-        style="%",
-        fill_missing_fmt_key=False,
-        format_json=True,
-        exclude_attrs=None,
-    ):
-        super().__init__(None, datefmt)
-
-        if style != "%":
-            self.__style, basic_fmt_dict = {
-                "{": (
-                    logging.StrFormatStyle,
-                    {
-                        "sys_host": "{hostname}",
-                        "sys_name": "{name}",
-                        "sys_module": "{module}",
-                    },
-                ),
-                "$": (
-                    logging.StringTemplateStyle,
-                    {
-                        "sys_host": "${hostname}",
-                        "sys_name": "${name}",
-                        "sys_module": "${module}",
-                    },
-                ),
-            }[style]
-        else:
-            self.__style = None
-            basic_fmt_dict = {
-                "sys_host": "%(hostname)s",
-                "sys_name": "%(name)s",
-                "sys_module": "%(module)s",
-            }
-
-        if exclude_attrs is not None:
-            self._exc_attrs = set(exclude_attrs)
-            self._fmt_dict = None
-            self._formatter = self._format_by_exclusion
-            self.usesTime = super().usesTime
-        else:
-            self._exc_attrs = None
-            if not fmt:
-                self._fmt_dict = basic_fmt_dict
-                self._formatter = self._format_by_dict
-                self.usesTime = self._format_by_dict_uses_time
+    def __init__(self, fmt=None, datefmt=None, style='%', fill_missing_fmt_key=False, format_json=True, exclude_attrs=None):
+            """TODO: Implement this function"""
+            super().__init__(fmt, datefmt, style)
+            self.hostname = socket.gethostname()
+            self.fill_missing_fmt_key = fill_missing_fmt_key
+            self.format_json = format_json
+        
+            if exclude_attrs is not None:
+                # Convert to set for O(1) lookups
+                if isinstance(exclude_attrs, str):
+                    self._exc_attrs = {exclude_attrs}
+                else:
+                    self._exc_attrs = set(exclude_attrs)
+                self._formatter = self._format_by_exclusion
             else:
+                # fmt can be a dict or a callable
                 if callable(fmt):
-                    self._formatter = fmt
-                    self.usesTime = fmt.usesTime
+                    self._fmt_dict = None
+                    self._formatter_func = fmt
+                    self._formatter = self._format_by_callable
                 else:
                     self._fmt_dict = fmt
                     self._formatter = self._format_by_dict
-                    self.usesTime = self._format_by_dict_uses_time
-
-        if format_json:
-            self._format_msg = self._format_msg_json
-        else:
-            self._format_msg = self._format_msg_default
-
-        self.hostname = socket.gethostname()
-
-        self.fill_missing_fmt_key = fill_missing_fmt_key
+            
+                # Handle style - store as instance variable
+                if style == '%':
+                    self.__style = None  # Will use % formatting
+                elif style == '{':
+                    self.__style = style
+                elif style == '$':
+                    self.__style = style
+                else:
+                    self.__style = None
+                
+                # Set up usesTime based on whether format uses time
+                if self._fmt_dict and self._format_by_dict_uses_time():
+                    self.usesTime = lambda: True
+                else:
+                    self.usesTime = lambda: False
 
     def format(self, record):
         # Compute attributes handled by parent class.
