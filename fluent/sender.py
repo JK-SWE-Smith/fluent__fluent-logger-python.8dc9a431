@@ -96,15 +96,6 @@ class FluentSender:
             if not self.forward_packet_error:
                 raise
             self.last_error = e
-            bytes_ = self._make_packet(
-                label,
-                timestamp,
-                {
-                    "level": "CRITICAL",
-                    "message": "Can't output to log",
-                    "traceback": traceback.format_exc(),
-                },
-            )
         return self._send(bytes_)
 
     @property
