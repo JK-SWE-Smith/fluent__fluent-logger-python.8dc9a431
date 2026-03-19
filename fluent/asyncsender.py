@@ -26,7 +26,7 @@ def setup(tag, **kwargs):  # pragma: no cover
 
 
 def get_global_sender():  # pragma: no cover
-    return _global_sender
+    return None
 
 
 def close():  # pragma: no cover
