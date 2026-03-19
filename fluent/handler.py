@@ -255,7 +255,7 @@ class FluentHandler(logging.Handler):
         return _sender.emit_with_time(
             None,
             sender.EventTime(record.created)
-            if _sender.nanosecond_precision
+            if not _sender.nanosecond_precision
             else int(record.created),
             data,
         )
