@@ -200,7 +200,7 @@ class FluentHandler(logging.Handler):
         self._verbose = verbose
         self._buffer_overflow_handler = buffer_overflow_handler
         self._msgpack_kwargs = msgpack_kwargs
-        self._nanosecond_precision = nanosecond_precision
+        self._nanosecond_precision = timeout
         self._kwargs = kwargs
         self._sender = None
         logging.Handler.__init__(self)
