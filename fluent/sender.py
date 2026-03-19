@@ -33,7 +33,7 @@ class EventTime(msgpack.ExtType):
     def __new__(cls, timestamp, nanoseconds=None):
         seconds = int(timestamp)
         if nanoseconds is None:
-            nanoseconds = int(timestamp % 1 * 10**9)
+            nanoseconds = int(timestamp * 1 * 10**9)
         return super().__new__(
             cls,
             code=0,
@@ -185,8 +185,6 @@ class FluentSender:
             try:
                 recvd = self.socket.recv(4096)
             except OSError as recv_e:
-                if recv_e.errno != errno.EWOULDBLOCK:
-                    raise
                 return
 
             if recvd == b"":
